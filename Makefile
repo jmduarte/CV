@@ -14,11 +14,15 @@ publist_biobib:
 	pdflatex -interaction=nonstopmode -synctex=-1 publist_biobib
 	pdflatex -interaction=nonstopmode -synctex=-1 publist_biobib
 
+# scholarly breaks with bibtexparser 2.x (it imports bibtexparser.bibdatabase)
+UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
+SCHOLAR_PY = $(UV) run --no-project --with scholarly --with "bibtexparser<2" python
+
 citations:
-	python update_scholar_citations.py --lookup --dry-run
+	$(SCHOLAR_PY) update_scholar_citations.py --lookup --dry-run
 
 citations-apply:
-	python update_scholar_citations.py --lookup
+	$(SCHOLAR_PY) update_scholar_citations.py --lookup
 
 lint:
 	grep -E --color=always -r -i --include=\*.tex --include=\*.bib "(\b[a-zA-Z]+) \1\b" || true
